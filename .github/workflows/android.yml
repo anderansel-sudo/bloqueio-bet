@@ -24,7 +24,7 @@ jobs:
           gradle-version: '8.9'
 
       - name: Compilar aplicativo
-        run: gradle assembleDebug
+        run: gradle assembleDebug --stacktrace
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
