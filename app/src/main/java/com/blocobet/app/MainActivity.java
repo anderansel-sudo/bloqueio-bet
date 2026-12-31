@@ -1,19 +1,19 @@
-
 package com.blocobet.app;
 
 import android.app.Activity;
 import android.os.Bundle;
 import android.graphics.Color;
 import android.view.Gravity;
+import android.content.Intent;
+import android.net.VpnService;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
-    private boolean protecaoAtiva = false;
     private TextView status;
+    private static final int VPN_REQUEST = 100;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,26 +38,21 @@ public class MainActivity extends Activity {
         frase.setGravity(Gravity.CENTER);
 
         status = new TextView(this);
-        status.setText("PROTEÇÃO DESATIVADA");
+        status.setText("BLOQUEIO NÃO ATIVO");
         status.setTextColor(Color.YELLOW);
         status.setTextSize(18);
         status.setGravity(Gravity.CENTER);
 
         Button botao = new Button(this);
-        botao.setText("ATIVAR PROTEÇÃO");
+        botao.setText("SOLICITAR AUTORIZAÇÃO");
 
         botao.setOnClickListener(v -> {
-            protecaoAtiva = !protecaoAtiva;
+            Intent intent = VpnService.prepare(this);
 
-            if (protecaoAtiva) {
-                status.setText("PROTEÇÃO SOLICITADA");
-                botao.setText("DESATIVAR PROTEÇÃO");
-                Toast.makeText(this,
-                    "Próxima etapa: configurar o bloqueio real.",
-                    Toast.LENGTH_LONG).show();
+            if (intent != null) {
+                startActivityForResult(intent, VPN_REQUEST);
             } else {
-                status.setText("PROTEÇÃO DESATIVADA");
-                botao.setText("ATIVAR PROTEÇÃO");
+                status.setText("VPN JÁ AUTORIZADA");
             }
         });
 
@@ -67,5 +62,22 @@ public class MainActivity extends Activity {
         layout.addView(botao);
 
         setContentView(layout);
+    }
+
+    @Override
+    protected void onActivityResult(
+        int requestCode, int resultCode, Intent data) {
+
+        super.onActivityResult(requestCode, resultCode, data);
+
+        if (requestCode == VPN_REQUEST) {
+            if (resultCode == RESULT_OK) {
+                status.setText(
+                    "VPN AUTORIZADA - BLOQUEIO AINDA NÃO ATIVO"
+                );
+            } else {
+                status.setText("AUTORIZAÇÃO NÃO CONCEDIDA");
+            }
+        }
     }
 }
