@@ -44,7 +44,7 @@ public class MainActivity extends Activity {
         status.setGravity(Gravity.CENTER);
 
         Button botao = new Button(this);
-        botao.setText("SOLICITAR AUTORIZAÇÃO");
+        botao.setText("AUTORIZAR VPN");
 
         botao.setOnClickListener(v -> {
             Intent intent = VpnService.prepare(this);
