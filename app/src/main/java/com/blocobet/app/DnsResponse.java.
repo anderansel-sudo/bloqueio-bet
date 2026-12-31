@@ -20,11 +20,11 @@ public class DnsResponse {
 
         System.arraycopy(consulta, 0, resposta, 0, tamanho);
 
-        // Resposta DNS com erro NXDOMAIN
+        // Resposta DNS NXDOMAIN
         resposta[2] = (byte) 0x81;
         resposta[3] = (byte) 0x83;
 
-        // Remove respostas e registros adicionais
+        // Zera os registros de resposta e adicionais
         resposta[6] = 0;
         resposta[7] = 0;
         resposta[8] = 0;
