@@ -1,9 +1,28 @@
+
 package com.blocobet.app;
+
+import java.util.Locale;
 
 public class DnsPacket {
 
     public static String extrairDominio(byte[] dados, int tamanho) {
-        if (dados == null || tamanho < 17) {
+
+        if (dados == null || tamanho < 17 || tamanho > dados.length) {
+            return null;
+        }
+
+        // Verifica se é uma consulta DNS
+        int flags = ((dados[2] & 0xFF) << 8)
+                | (dados[3] & 0xFF);
+
+        if ((flags & 0x8000) != 0) {
+            return null;
+        }
+
+        int perguntas = ((dados[4] & 0xFF) << 8)
+                | (dados[5] & 0xFF);
+
+        if (perguntas < 1) {
             return null;
         }
 
@@ -11,16 +30,21 @@ public class DnsPacket {
         StringBuilder dominio = new StringBuilder();
 
         while (posicao < tamanho) {
+
             int tamanhoParte = dados[posicao++] & 0xFF;
 
             if (tamanhoParte == 0) {
-                return dominio.length() == 0
-                    ? null : dominio.toString();
+
+                if (dominio.length() == 0 || posicao + 4 > tamanho) {
+                    return null;
+                }
+
+                return dominio.toString().toLowerCase(Locale.ROOT);
             }
 
             if ((tamanhoParte & 0xC0) != 0
-                || tamanhoParte > 63
-                || posicao + tamanhoParte > tamanho) {
+                    || tamanhoParte > 63
+                    || posicao + tamanhoParte > tamanho) {
                 return null;
             }
 
@@ -28,10 +52,18 @@ public class DnsPacket {
                 dominio.append(".");
             }
 
+            if (dominio.length() + tamanhoParte > 253) {
+                return null;
+            }
+
             for (int i = 0; i < tamanhoParte; i++) {
-                dominio.append(
-                    (char) (dados[posicao++] & 0xFF)
-                );
+                int caractere = dados[posicao++] & 0xFF;
+
+                if (caractere < 33 || caractere > 126) {
+                    return null;
+                }
+
+                dominio.append((char) caractere);
             }
         }
 
