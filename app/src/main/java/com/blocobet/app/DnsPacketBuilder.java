@@ -42,7 +42,41 @@ public class DnsPacketBuilder {
                 respostaDns.length
         );
 
+        int checksumUdp = checksumUdp(pacote, tamanhoUdp);
+
+        escrever16(pacote, 26,
+                checksumUdp == 0 ? 0xFFFF : checksumUdp);
+
         return pacote;
+    }
+
+    private static int checksumUdp(byte[] pacote, int tamanho) {
+
+        long soma = 0;
+
+        for (int i = 12; i < 20; i += 2) {
+            soma += ((pacote[i] & 0xFF) << 8)
+                    | (pacote[i + 1] & 0xFF);
+        }
+
+        soma += 17;
+        soma += tamanho;
+
+        for (int i = 20; i < 20 + tamanho; i += 2) {
+            int valor = (pacote[i] & 0xFF) << 8;
+
+            if (i + 1 < 20 + tamanho) {
+                valor |= pacote[i + 1] & 0xFF;
+            }
+
+            soma += valor;
+        }
+
+        while ((soma >> 16) != 0) {
+            soma = (soma & 0xFFFF) + (soma >> 16);
+        }
+
+        return (int) (~soma) & 0xFFFF;
     }
 
     private static void escrever16(
