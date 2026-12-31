@@ -18,6 +18,9 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
       - name: Preparar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -31,4 +34,3 @@ jobs:
         with:
           name: Bloqueio-Bet-APK
           path: app/build/outputs/apk/debug/app-debug.apk
-
