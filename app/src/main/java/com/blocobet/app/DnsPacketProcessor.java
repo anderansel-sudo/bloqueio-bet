@@ -34,11 +34,8 @@ public class DnsPacketProcessor {
         int tamanhoIp = (dados[0] & 0x0F) * 4;
 
         if (versao != 4 || tamanhoIp < 20
+                || tamanho > dados.length
                 || tamanho < tamanhoIp + 8) {
-            return null;
-        }
-
-        if ((dados[9] & 0xFF) != 17) {
             return null;
         }
 
@@ -47,6 +44,10 @@ public class DnsPacketProcessor {
 
         if (tamanhoTotal < tamanhoIp + 8
                 || tamanhoTotal > tamanho) {
+            return null;
+        }
+
+        if ((dados[9] & 0xFF) != 17) {
             return null;
         }
 
@@ -69,8 +70,8 @@ public class DnsPacketProcessor {
                 | (dados[posicaoUdp + 5] & 0xFF);
 
         if (portaDestino != 53
-                || tamanhoUdp < 8
-                || tamanhoIp + tamanhoUdp > tamanhoTotal) {
+                || tamanhoUdp < 20
+                || tamanhoIp + tamanhoUdp != tamanhoTotal) {
             return null;
         }
 
@@ -87,7 +88,8 @@ public class DnsPacketProcessor {
         int inicioDns = posicaoUdp + 8;
         int tamanhoDns = tamanhoUdp - 8;
 
-        if (tamanhoDns < 12) {
+        if (tamanhoDns < 12
+                || inicioDns + tamanhoDns > tamanhoTotal) {
             return null;
         }
 
@@ -95,7 +97,11 @@ public class DnsPacketProcessor {
                 dados, inicioDns, inicioDns + tamanhoDns);
 
         return new Pacote(
-                dns, tamanhoDns, portaOrigem,
-                ipOrigem, ipDestino);
+                dns,
+                tamanhoDns,
+                portaOrigem,
+                ipOrigem,
+                ipDestino
+        );
     }
 }
