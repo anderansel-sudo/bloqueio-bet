@@ -38,7 +38,7 @@ public class MainActivity extends Activity {
         frase.setGravity(Gravity.CENTER);
 
         status = new TextView(this);
-        status.setText("BLOQUEIO NÃO ATIVO");
+        status.setText("BLOQUEIO AINDA NÃO CONFIGURADO");
         status.setTextColor(Color.YELLOW);
         status.setTextSize(18);
         status.setGravity(Gravity.CENTER);
