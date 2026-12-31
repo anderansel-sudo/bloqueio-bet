@@ -41,6 +41,12 @@ public class DnsForwarder {
 
             socket.receive(recebimento);
 
+            if (!recebimento.getAddress().equals(servidor)
+                    || recebimento.getPort() != 53
+                    || recebimento.getLength() < 12) {
+                return null;
+            }
+
             byte[] resposta =
                     new byte[recebimento.getLength()];
 
