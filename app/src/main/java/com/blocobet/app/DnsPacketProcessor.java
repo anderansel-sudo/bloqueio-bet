@@ -34,7 +34,6 @@ public class DnsPacketProcessor {
         int tamanhoIp = (dados[0] & 0x0F) * 4;
 
         if (versao != 4 || tamanhoIp < 20
-                || tamanho > dados.length
                 || tamanho < tamanhoIp + 8) {
             return null;
         }
@@ -71,7 +70,8 @@ public class DnsPacketProcessor {
 
         if (portaDestino != 53
                 || tamanhoUdp < 20
-                || tamanhoIp + tamanhoUdp != tamanhoTotal) {
+                || tamanhoIp + tamanhoUdp != tamanhoTotal
+                || posicaoUdp + tamanhoUdp > tamanho) {
             return null;
         }
 
@@ -95,6 +95,13 @@ public class DnsPacketProcessor {
 
         byte[] dns = Arrays.copyOfRange(
                 dados, inicioDns, inicioDns + tamanhoDns);
+
+        int flags = ((dns[2] & 0xFF) << 8)
+                | (dns[3] & 0xFF);
+
+        if ((flags & 0x8000) != 0) {
+            return null;
+        }
 
         return new Pacote(
                 dns,
