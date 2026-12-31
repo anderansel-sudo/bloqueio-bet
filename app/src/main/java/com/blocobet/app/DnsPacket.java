@@ -11,7 +11,6 @@ public class DnsPacket {
             return null;
         }
 
-        // Verifica se é uma consulta DNS
         int flags = ((dados[2] & 0xFF) << 8)
                 | (dados[3] & 0xFF);
 
@@ -22,7 +21,7 @@ public class DnsPacket {
         int perguntas = ((dados[4] & 0xFF) << 8)
                 | (dados[5] & 0xFF);
 
-        if (perguntas < 1) {
+        if (perguntas != 1) {
             return null;
         }
 
@@ -39,11 +38,21 @@ public class DnsPacket {
                     return null;
                 }
 
+                int tipo = ((dados[posicao] & 0xFF) << 8)
+                        | (dados[posicao + 1] & 0xFF);
+
+                int classe = ((dados[posicao + 2] & 0xFF) << 8)
+                        | (dados[posicao + 3] & 0xFF);
+
+                if (classe != 1 || tipo < 1 || tipo > 255) {
+                    return null;
+                }
+
                 return dominio.toString().toLowerCase(Locale.ROOT);
             }
 
-            if ((tamanhoParte & 0xC0) != 0
-                    || tamanhoParte > 63
+            if (tamanhoParte > 63
+                    || (tamanhoParte & 0xC0) != 0
                     || posicao + tamanhoParte > tamanho) {
                 return null;
             }
