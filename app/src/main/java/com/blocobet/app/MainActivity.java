@@ -25,7 +25,10 @@ public class MainActivity extends Activity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setGravity(Gravity.CENTER);
         layout.setPadding(30, 30, 30, 30);
-        layout.setBackgroundColor(Color.rgb(15, 20, 30));
+
+        layout.setBackgroundResource(
+            R.drawable.fundo_bloco_bet
+        );
 
         TextView titulo = new TextView(this);
         titulo.setText("🛡️ BLOCO BET");
