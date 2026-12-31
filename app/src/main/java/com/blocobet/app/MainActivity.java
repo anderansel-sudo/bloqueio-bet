@@ -38,7 +38,8 @@ public class MainActivity extends Activity {
         frase.setGravity(Gravity.CENTER);
 
         status = new TextView(this);
-        status.setText("BLOQUEIO AINDA NÃO CONFIGURADO");
+        status.setText("Sites cadastrados: "
+    + BlockList.carregar(this).size());
         status.setTextColor(Color.YELLOW);
         status.setTextSize(18);
         status.setGravity(Gravity.CENTER);
